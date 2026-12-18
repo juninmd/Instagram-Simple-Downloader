@@ -19,7 +19,8 @@
    */
   window.ISD_UI.createDownloadButton = (url, type, index) => {
     const label = `${type === 'video' ? 'Video' : 'Image'} #${index}`;
-    return window.ISD_UI.createBaseButton({
+    let btn;
+    btn = window.ISD_UI.createBaseButton({
       label,
       title: `${label} - Download full resolution ${type}`,
       icon: C.ICON_DOWNLOAD,
@@ -35,11 +36,14 @@
             if (r && r.error) return reject(new Error(r.error));
             resolve(r);
           };
-          const res = b.runtime.sendMessage({ url, type }, cb);
+          const res = b.runtime.sendMessage({ url: btn.dataset.isdUrl || url, type: btn.dataset.isdType || type }, cb);
           if (res && typeof res.then === 'function') res.then(cb, reject);
         } catch (err) { reject(err); }
       })
     });
+    btn.dataset.isdUrl = url;
+    btn.dataset.isdType = type;
+    return btn;
   };
 
   /**
@@ -51,7 +55,8 @@
    */
   window.ISD_UI.createCopyButton = (url, index) => {
     const label = index ? `Copy Link #${index}` : 'Copy Link';
-    return window.ISD_UI.createBaseButton({
+    let btn;
+    btn = window.ISD_UI.createBaseButton({
       label,
       title: `${label} - Copy link`,
       icon: C.ICON_COPY,
@@ -60,9 +65,11 @@
       successText: `${label} - Copied!`,
       errorText: `${label} - Error`,
       errorTitle: `${label} - Failed. Click to retry.`,
-      onClick: () => navigator.clipboard.writeText(url),
-      onSuccess: (btn) => U.createConfetti(btn.getBoundingClientRect())
+      onClick: () => navigator.clipboard.writeText(btn.dataset.isdUrl || url),
+      onSuccess: (b) => U.createConfetti(b.getBoundingClientRect())
     });
+    btn.dataset.isdUrl = url;
+    return btn;
   };
 
   /**
@@ -74,15 +81,41 @@
    * @param {number} index - The calculated index of the item within the dynamic container.
    * @returns {void}
    */
+  const resolveTarget = (container) => container.tagName === 'SECTION' ? container : (container.querySelector('section') || container);
+
   window.ISD_UI.appendButtons = (container, src, type, index) => {
-    const target = container.tagName === 'SECTION' ? container : (container.querySelector('section') || container);
+    const target = resolveTarget(container);
     if (!target) return;
     let wrapper = target.querySelector('.isd-wrapper');
     if (!wrapper) {
       wrapper = el('div', 'isd-wrapper', {}, { display: 'flex', flexWrap: 'wrap', marginBlockEnd: C.WRAPPER_MARGIN_BLOCK_END, zIndex: C.WRAPPER_Z_INDEX, position: 'relative' });
       target.prepend(wrapper);
     }
-    wrapper.appendChild(window.ISD_UI.createDownloadButton(src, type, index));
-    wrapper.appendChild(window.ISD_UI.createCopyButton(src, index));
+    const downloadBtn = window.ISD_UI.createDownloadButton(src, type, index);
+    const copyBtn = window.ISD_UI.createCopyButton(src, index);
+    [downloadBtn, copyBtn].forEach((btn, i) => {
+      btn.dataset.isdIndex = String(index);
+      btn.dataset.isdKind = i === 0 ? 'download' : 'copy';
+    });
+    wrapper.append(downloadBtn, copyBtn);
+  };
+
+  /**
+   * Updates the URL of the buttons already injected for a reused media node.
+   * @returns {boolean} Whether matching buttons were found and updated.
+   */
+  window.ISD_UI.updateButtons = (container, index, src, type) => {
+    const target = resolveTarget(container);
+    const wrapper = target && target.querySelector('.isd-wrapper');
+    if (!wrapper) return false;
+    const key = String(index);
+    let updated = false;
+    wrapper.querySelectorAll('.isd-btn').forEach((btn) => {
+      if (btn.dataset.isdIndex !== key) return;
+      btn.dataset.isdUrl = src;
+      if (btn.dataset.isdKind === 'download') btn.dataset.isdType = type;
+      updated = true;
+    });
+    return updated;
   };
 })();
