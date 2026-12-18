@@ -6,7 +6,7 @@
   window.ISD_UTILS = window.ISD_UTILS || {};
   window.ISD_UTILS.CONSTANTS = {
     VIDEO_COLOR: '#d6336c',
-    IMAGE_COLOR: '#0a8f7a',
+    IMAGE_COLOR: '#087a68',
     COPY_COLOR: '#3b4268',
     CONFETTI_COLORS: ['#D32F2F', '#2E7D32', '#0095f6', '#FDD835', '#9C27B0'],
     STATE_RESET_TIMEOUT: 2000,
@@ -126,10 +126,12 @@
   window.ISD_UTILS.createConfetti = (rect) => {
     if (!document.body || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     if (!rect || typeof rect.left !== 'number' || typeof rect.width !== 'number' || typeof rect.top !== 'number' || typeof rect.height !== 'number') return;
-    const colors = window.ISD_UTILS.CONSTANTS.CONFETTI_COLORS;
+    const { CONFETTI_COLORS: colors, CONFETTI_COUNT: count, CONFETTI_DURATION_MS: duration } = window.ISD_UTILS.CONSTANTS;
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
-    for (let i = 0; i < window.ISD_UTILS.CONSTANTS.CONFETTI_COUNT; i++) {
+    const fragment = document.createDocumentFragment();
+    const pieces = [];
+    for (let i = 0; i < count; i++) {
       const confetti = document.createElement('div');
       confetti.className = 'isd-confetti';
       confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
@@ -137,12 +139,12 @@
       confetti.style.top = `${centerY}px`;
       const angle = Math.random() * 2 * Math.PI;
       const velocity = 20 + Math.random() * 60;
-      const dx = Math.cos(angle) * velocity + 'px';
-      const dy = Math.sin(angle) * velocity + 'px';
-      confetti.style.setProperty('--dx', dx);
-      confetti.style.setProperty('--dy', dy);
-      document.body.appendChild(confetti);
-      setTimeout(() => confetti.remove(), window.ISD_UTILS.CONSTANTS.CONFETTI_DURATION_MS);
+      confetti.style.setProperty('--dx', Math.cos(angle) * velocity + 'px');
+      confetti.style.setProperty('--dy', Math.sin(angle) * velocity + 'px');
+      fragment.appendChild(confetti);
+      pieces.push(confetti);
     }
+    document.body.appendChild(fragment);
+    setTimeout(() => pieces.forEach((c) => c.remove()), duration);
   };
 })();
