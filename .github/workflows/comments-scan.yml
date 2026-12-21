@@ -1,0 +1,28 @@
+name: Comments Scan
+
+# Varre segredos em issues, PRs, comentarios, reviews e notas de release com
+# Gitleaks + TruffleHog. Sem cron proprio: o scan roda nos eventos abaixo e sob
+# demanda via workflow_dispatch.
+on:
+  # issue_comment roda com o workflow do branch default e token so de leitura; o
+  # corpo do comentario e lido do payload como arquivo, nunca executado.
+  issue_comment: # zizmor: ignore[dangerous-triggers]
+    types: [created, edited]
+  issues:
+    types: [opened, edited]
+  pull_request_review:
+    types: [submitted, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comments:
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: juninmd/base-actions/.github/workflows/reusable-comments-scan.yml@main
