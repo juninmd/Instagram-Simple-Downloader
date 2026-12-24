@@ -30,7 +30,8 @@ Serão adicionados botões para fazer download e copiar links de fotos e vídeos
 
 ## Uso
 
-- No feed, perfil, reels e stories, a extensão injeta um dock com os botões **Image/Video #N** (download) e **Copy Link #N** (copiar a URL da mídia) para cada item de mídia.
+- No feed, perfil, reels e stories, a extensão injeta um dock com os botões **Image/Video #N** (download) e **Copy Link #N** (copiar o link da publicação) para cada item de mídia.
+- O link copiado é o da publicação (`/p/`, `/reel/` ou `/stories/`), sem parâmetros de rastreio, e não expira. Para copiar a URL direta do arquivo, que é temporária, use *Shift* + clique.
 - O download abre o diálogo *Salvar como* do navegador e sanitiza o nome do arquivo antes de salvar.
 - Os botões mostram os estados de carregamento, sucesso e erro; em caso de erro, clique novamente para tentar.
 - Em permalinks deslogados (`/p/<id>/`), a extensão também injeta os botões para a imagem principal.
@@ -40,7 +41,7 @@ Serão adicionados botões para fazer download e copiar links de fotos e vídeos
 | Permissão | Motivo |
 |---|---|
 | `downloads` | Iniciar o download da foto ou vídeo escolhido. |
-| `clipboardWrite` | Copiar o link da mídia pelo botão *Copy Link*. |
+| `clipboardWrite` | Copiar o link da publicação pelo botão *Copy Link*. |
 | `https://www.instagram.com/*` (content scripts) | Injetar os botões na página do Instagram. |
 
 ## Privacidade
@@ -75,6 +76,7 @@ Estrutura principal:
 
 - `manifest.json`: declaração da extensão (Manifest V2) e ordem dos content scripts.
 - `utils.js`: constantes, `el`, `debounce`, estilos e confete.
+- `permalink.js`: descobre o link estável da publicação de cada botão.
 - `aperture.js`: camada visual (dock de vidro, tema escuro e animações).
 - `ui-base.js` / `ui.js`: componentes de botão (estados de carregando, sucesso e erro) e injeção dos botões nos containers de mídia.
 - `observer.js`: `MutationObserver` que injeta os botões em feed, perfil, reels e stories.
@@ -82,7 +84,7 @@ Estrutura principal:
 - `background.js`: recebe a mensagem, valida a requisição e chama `downloads.download`.
 - `tests/`: testes Playwright, um arquivo por comportamento.
 
-Arquitetura: os content scripts são carregados na ordem `utils.js`, `aperture.js`, `ui-base.js`, `ui.js` e `observer.js`. O `observer.js` escuta mutações do DOM, extrai a URL da mídia e injeta os botões via `ISD_UI`. O clique envia a URL ao background (`ISD_BG_UTILS.validateRequest` → `extractFilename` → `browser.downloads.download`), sem requisições de rede próprias.
+Arquitetura: os content scripts são carregados na ordem `utils.js`, `permalink.js`, `aperture.js`, `ui-base.js`, `ui.js` e `observer.js`. O `observer.js` escuta mutações do DOM, extrai a URL da mídia e injeta os botões via `ISD_UI`. O clique envia a URL ao background (`ISD_BG_UTILS.validateRequest` → `extractFilename` → `browser.downloads.download`), sem requisições de rede próprias.
 
 ## Licença
 
