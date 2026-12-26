@@ -88,7 +88,9 @@
     try {
       const pathname = window.location.pathname;
 
-      const isArticleRoute = pathname === '/' || /^\/(reels?|p)(\/|$)/.test(pathname);
+      // Posts opened from a profile use /<user>/p/<code>/. The profile's own /<user>/reels/ tab is not a post.
+      const isArticleRoute = pathname === '/' || /^\/(reels?|p)(\/|$)/.test(pathname)
+        || /^\/[\w.]+\/(p|reel)\/[\w-]+/.test(pathname);
 
       if (isArticleRoute) {
         searchArticles();
