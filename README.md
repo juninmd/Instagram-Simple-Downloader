@@ -1,26 +1,28 @@
-# Instagram Simple Downloader  
+<div align="center">
 
-<center>
-<img src='icons/logo-48.png' height='100' style='margin: 0 auto;text-align:center'>
-<p> Add simple buttons to download and copy links for photos and videos from feed, story, profile, and reels (Manifest V2)</p>
-</center>
+<img src="icons/logo-48.png" width="64" alt="">
 
-[Firefox](https://addons.mozilla.org/pt-BR/firefox/addon/instagram-simple-downloader/)
+# Instagram Simple Downloader
 
-### Download from Profile
-<img src='https://i.imgur.com/QMdUmFC.png' height='400'>
+**Botões para baixar fotos e vídeos e copiar links direto no feed, no perfil, nos reels e nos stories do Instagram.**<br/>
+Sem conta, sem servidor e sem coleta de dados.
 
-### Download from Feed
-<img src='https://i.imgur.com/6qD0rT2.png' height='200'>
+*Browser extension that adds download and copy-link buttons to Instagram posts, reels and stories.*
 
-### Download from Stories
-<img src='https://i.imgur.com/pjllbXq.png' height='300'>
+[Instalar no Firefox](https://addons.mozilla.org/pt-BR/firefox/addon/instagram-simple-downloader/) · [Uso](#uso) · [Privacidade](#privacidade) · [Desenvolvimento](#desenvolvimento)
 
-[PT-BR]  
+</div>
 
-É uma extensão para navegadores compatíveis com Manifest V2 (Firefox e Chromium).
+| Tema escuro | Tema claro |
+|---|---|
+| <img src="docs/readme/post.png" alt="Publicação de exemplo no tema escuro com os botões Image #1 e Copy Link #1"> | <img src="docs/readme/post-light.png" alt="A mesma publicação no tema claro, com os mesmos botões"> |
 
-Serão adicionados botões para fazer download e copiar links de fotos e vídeos do feed, perfil, reels e do stories (Manifest V2).
+Numa publicação com várias fotos, cada uma ganha o seu par de botões:
+
+<img src="docs/readme/carousel.png" alt="Publicação de exemplo com três fotos e seis botões numerados">
+
+> [!NOTE]
+> As imagens são de uma página de teste local, com fotos desenhadas e um perfil inventado. Os botões são os da extensão, injetados pelos scripts reais. Para refazer: `node tests/readme-shots.js`.
 
 ## Instalação
 
@@ -80,7 +82,7 @@ Estrutura principal:
 - `observer.js`: `MutationObserver` que injeta os botões em feed, perfil, reels e stories.
 - `background-utils.js`: valida remetente, origem, protocolo, host e tipo da mídia, além de sanitizar o nome do arquivo.
 - `background.js`: recebe a mensagem, valida a requisição e chama `downloads.download`.
-- `tests/`: testes Playwright, um arquivo por comportamento.
+- `tests/`: testes Playwright, um arquivo por comportamento, e `readme-shots.js`, que gera as imagens deste README.
 
 Arquitetura: os content scripts são carregados na ordem `utils.js`, `aperture.js`, `ui-base.js`, `ui.js` e `observer.js`. O `observer.js` escuta mutações do DOM, extrai a URL da mídia e injeta os botões via `ISD_UI`. O clique envia a URL ao background (`ISD_BG_UTILS.validateRequest` → `extractFilename` → `browser.downloads.download`), sem requisições de rede próprias.
 

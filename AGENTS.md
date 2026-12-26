@@ -11,6 +11,7 @@ Instagram Simple Downloader: a browser extension (Manifest V2, Firefox and Chrom
 - Lint: `pnpm run lint`
 - Tests: `pnpm run test` (runs `playwright install`, then `playwright test`)
 - Coverage: `pnpm run coverage` (nyc over `*.js`, `tests/` excluded)
+- README images: `node tests/readme-shots.js` rewrites `docs/readme/*.png` from local fixtures. Run it after a visual change (`CHROMIUM_PATH` picks another browser)
 
 ## Structure
 - `manifest.json`: extension manifest (MV2)
@@ -23,7 +24,7 @@ Instagram Simple Downloader: a browser extension (Manifest V2, Firefox and Chrom
 - `.github/workflows/`: `validate.yml` (reusable from `juninmd/base-actions`), `sast.yml`, `security.yml`, `release-drafter.yml`
 
 ## Conventions
-- Keep each file at or under 150 lines. Largest today: `observer.js` (150).
+- Keep each file at or under 150 lines. `wc -l *.js` lists them.
 - Split logic into small, testable units with single responsibilities (Clean Code, SRP).
 - Target 100% test coverage. nyc is configured with `all: true` but sets no threshold, so check the `coverage` report yourself.
 - Use `pnpm`, not npm or yarn.
