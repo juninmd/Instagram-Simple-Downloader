@@ -48,8 +48,9 @@
 
   /**
    * Creates a copy link utility button.
-   * Writes the provided URL directly to the user's clipboard.
-   * @param {string} url - The URL to copy.
+   * Copies the post link, which stays valid. Media URLs are signed and expire, so they are only
+   * the fallback when no post link is found, or an explicit choice through Shift+click.
+   * @param {string} url - The media URL used as fallback.
    * @param {number} index - The dynamic carousel index of the media item to ensure uniqueness.
    * @returns {HTMLButtonElement} The configured copy button.
    */
@@ -58,14 +59,17 @@
     let btn;
     btn = window.ISD_UI.createBaseButton({
       label,
-      title: `${label} - Copy link`,
+      title: `${label} - Copy post link (Shift+click: media file URL)`,
       icon: C.ICON_COPY,
       background: C.COPY_COLOR,
       loadingText: `${label} - Processing...`,
       successText: `${label} - Copied!`,
       errorText: `${label} - Error`,
       errorTitle: `${label} - Failed. Click to retry.`,
-      onClick: () => navigator.clipboard.writeText(btn.dataset.isdUrl || url),
+      onClick: (event) => {
+        const permalink = !event.shiftKey && U.getPermalink && U.getPermalink(btn);
+        return navigator.clipboard.writeText(permalink || btn.dataset.isdUrl || url);
+      },
       onSuccess: (b) => U.createConfetti(b.getBoundingClientRect())
     });
     btn.dataset.isdUrl = url;

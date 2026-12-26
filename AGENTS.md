@@ -19,6 +19,7 @@ Instagram Simple Downloader: a browser extension (Manifest V2, Firefox and Chrom
 - `observer.js`: main observer logic (watches the DOM for posts and media)
 - `ui.js`, `ui-base.js`: UI components and button injection (`ISD_UI` namespace)
 - `utils.js`: shared utilities and constants (`ISD_UTILS` namespace)
+- `permalink.js`: stable post link for a button (`ISD_UTILS.getPermalink`)
 - `aperture.js`: visual layer (glass dock, ring progress, spring animations), loaded after `utils.js`
 - `tests/`: Playwright specs, one per behavior (`*.spec.js`), plus `test-helper.js`
 - `.github/workflows/`: `validate.yml` (reusable from `juninmd/base-actions`), `sast.yml`, `security.yml`, `release-drafter.yml`

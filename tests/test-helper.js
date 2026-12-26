@@ -8,6 +8,7 @@ function getScripts() {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf-8');
   cache = {
     utilsJs: read('utils.js'),
+    permalinkJs: read('permalink.js'),
     uiBaseJs: read('ui-base.js'),
     uiJs: read('ui.js'),
     observerJs: read('observer.js'),

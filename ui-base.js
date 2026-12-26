@@ -13,7 +13,7 @@
    * @param {string} config.title - Tooltip text shown on hover.
    * @param {string} config.icon - SVG markup string for the default state icon.
    * @param {string} config.background - CSS background color for the button.
-   * @param {Function} config.onClick - Async callback function executed when the button is clicked.
+   * @param {Function} config.onClick - Async callback executed with the click event.
    * @param {string} [config.loadingText='Processing...'] - Text and aria-label shown during async operation.
    * @param {string} [config.successText='Success!'] - Text and aria-label shown on successful completion.
    * @param {string} [config.errorText='Error'] - Text and aria-label shown on error.
@@ -73,7 +73,7 @@
 
       updateState(true, false, false);
       try {
-        await onClick();
+        await onClick(e);
         updateState(false, true, false);
         if (onSuccess) { try { onSuccess(btn); } catch (e) { console.error(e); } }
       } catch (err) {
